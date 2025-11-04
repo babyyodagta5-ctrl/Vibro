@@ -1,0 +1,125 @@
+<hsx>
+
+<!-- Reactive Variables -->
+hsx set variable currentVideo = "" reactive
+hsx set variable botMessages = [] reactive
+hsx set variable uploadedVideos = [] reactive
+
+<!-- Import Extensions -->
+hsx exist import correct file "./extensions/MistDB_Frontend.js"
+hsx exist import correct file "./extensions/MistMedia_Frontend.js"
+hsx exist import correct file "./extensions/MistSyntax_Frontend.js"
+
+<!-- Video Player Component -->
+hsx define component VideoPlayer
+<div class="component">
+    <h2>Video Player</h2>
+    <video id="mainVideoPlayer" src="{{currentVideo}}" controls></video>
+</div>
+hsx end
+
+<!-- Video Uploader Component -->
+hsx define component VideoUploader
+<div class="component">
+    <h2>Upload a Video</h2>
+    <input type="file" id="videoFileInput" accept="video/*"/>
+    <button id="uploadBtn">Upload</button>
+</div>
+hsx end
+
+<!-- Uploaded Videos List Component -->
+hsx define component VideoList
+<div class="component">
+    <h2>Uploaded Videos</h2>
+    <div id="videoListContainer">
+        {{#each uploadedVideos}}
+            <button class="videoItemBtn">{{this.name}}</button>
+        {{/each}}
+    </div>
+</div>
+hsx end
+
+<!-- Vibro Bot Component -->
+hsx define component VibroBot
+<div class="component" id="botPanel">
+    <div id="botMessages">
+        {{#each botMessages}}
+            <div>{{this}}</div>
+        {{/each}}
+    </div>
+    <input type="text" id="botInput" placeholder="Ask Vibro something..."/>
+    <button id="botSendBtn">Send</button>
+</div>
+hsx end
+
+<!-- Render Components -->
+hsx render component VideoUploader to #vibroApp
+hsx render component VideoPlayer to #vibroApp
+hsx render component VideoList to #vibroApp
+hsx render component VibroBot to #vibroApp
+
+<!-- Global Script: Integrating both runtimes and extensions -->
+<script>
+(async () => {
+    // Wait until both runtimes are loaded
+    const db = new Mist.DB(); // MistDB
+    const media = Mist.Media; // MistMedia helpers
+    const syntax = Mist.Syntax; // MistSyntax helpers
+
+    const videoInput = document.getElementById('videoFileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const videoListContainer = document.getElementById('videoListContainer');
+    const mainVideoPlayer = document.getElementById('mainVideoPlayer');
+
+    // Function to render uploaded video list
+    function renderVideoList() {
+        const videos = db.listUsers().map(id => db.getUserCode(id));
+        window.hsxRuntime.setVariable('uploadedVideos', videos, true);
+        videoListContainer.innerHTML = '';
+        videos.forEach(video => {
+            const btn = document.createElement('button');
+            btn.innerText = video.name;
+            btn.className = 'videoItemBtn';
+            btn.addEventListener('click', () => {
+                window.hsxRuntime.setVariable('currentVideo', video.url, true);
+            });
+            videoListContainer.appendChild(btn);
+        });
+    }
+
+    // Handle video upload
+    uploadBtn.addEventListener('click', () => {
+        if (!videoInput.files.length) return alert('Select a video first!');
+        const file = videoInput.files[0];
+        const url = URL.createObjectURL(file);
+
+        const id = 'video_' + Date.now();
+        db.addUser(id, { name: file.name, url });
+        window.hsxRuntime.setVariable('currentVideo', url, true);
+
+        console.log('✅ Saved video to MistDB:', db.getUserCode(id));
+        renderVideoList();
+    });
+
+    // Initial render
+    renderVideoList();
+
+    // Bot integration
+    const botInput = document.getElementById('botInput');
+    const botSendBtn = document.getElementById('botSendBtn');
+
+    botSendBtn.addEventListener('click', () => {
+        const message = botInput.value.trim();
+        if (!message) return;
+
+        const currentMessages = window.hsxRuntime.getVariable('botMessages') || [];
+        const reply = "Vibro Bot: " + message.split('').reverse().join(''); // Example bot logic
+        const updatedMessages = [...currentMessages, "You: " + message, reply];
+
+        window.hsxRuntime.setVariable('botMessages', updatedMessages, true);
+        botInput.value = '';
+    });
+})();
+</script>
+
+</hsx>

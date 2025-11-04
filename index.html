@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vibro - Next-gen Video Platform</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #121212;
+        color: #eee;
+    }
+    header {
+        background: #1db954;
+        padding: 1rem;
+        text-align: center;
+        font-size: 2rem;
+        font-weight: bold;
+        color: #fff;
+    }
+    main {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 2rem;
+        gap: 2rem;
+    }
+    .component {
+        background: #1e1e1e;
+        padding: 1rem;
+        border-radius: 10px;
+        width: 300px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+    input[type="file"], #botInput {
+        width: 100%;
+        padding: 0.5rem;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        border: none;
+    }
+    button {
+        background: #1db954;
+        color: #fff;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #1ed760;
+    }
+    video {
+        width: 100%;
+        border-radius: 6px;
+        margin-top: 10px;
+    }
+    #botPanel {
+        background: #282828;
+        padding: 1rem;
+        border-radius: 10px;
+        width: 300px;
+        height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 5px;
+    }
+    #botMessages {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 10px;
+    }
+</style>
+</head>
+<body>
+
+<header>Vibro</header>
+<main id="vibroApp"></main>
+
+<!-- Load HSX Runtime for stability -->
+<script type="module">
+import { loadHSX } from './hsx-runtime.js';
+
+// Initialize HSX runtime and load our bot + video platform
+(async () => {
+    const hsxRuntime = await loadHSX('./vibro.hsx');
+    window.hsxRuntime = hsxRuntime;
+    console.log('✅ HSX Runtime loaded successfully');
+})();
+</script>
+
+<!-- Load HSX Language Engine for advanced features -->
+<script type="module" src="./hsx-language.js"></script>
+
+</body>
+</html>
